@@ -335,11 +335,24 @@ beamd mcp
 ```
 
 Wire that into your MCP-aware agent (Claude Code, Cursor, etc.) and
-the agent gets three tools:
+the agent gets four tools:
 
 - `expose_port(port, name?)` → `https://...`  (= `beamd open`)
 - `remove_tunnel(name)`  (= `beamd close`)
 - `list_tunnels()`  (= `beamd list`)
+- `whoami()`  (= `beamd whoami`)
+
+### Agent skill
+
+For agents that load skills (Claude Code, Cursor, Codex, …), install the
+Beamd skill. It teaches the CLI workflow: check the login, open a tunnel with
+`--json`, hand back the URL, target a team workspace, and clean up.
+
+```
+npx skills add dynamismlabs/beamd
+```
+
+The skill lives at [`skills/beamd/SKILL.md`](skills/beamd/SKILL.md).
 
 ## Configuration reference
 

@@ -7,6 +7,11 @@ All notable changes to beamd are documented here. The format is based on
 
 ### Added
 
+- **Agent skill:** `skills/beamd/SKILL.md`, installable with
+  `npx skills add dynamismlabs/beamd`. Teaches agents the CLI workflow
+  (login check, `open -d --json`, `run` for dev servers that reject the tunnel
+  host, list/close, team scopes, API keys for CI).
+
 - **Transport (Part B, default-off): QUIC tunnel path with tuned TCP fallback.**
   The edge can listen on `443/udp`, the agent supports `auto|quic|tcp`,
   diagnostics report the selected transport/fallback reason, and either
