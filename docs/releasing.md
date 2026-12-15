@@ -132,6 +132,17 @@ collides with local publishing.
 These settings can be added to the existing `dynamismlabs/beamd` repository
 before transfer. Repository secrets move with the repository.
 
+Before transferring, open [Dynamism's Packages tab](https://github.com/orgs/dynamismlabs/packages),
+select **beamd**, then **Package settings**. Check whether the package exists
+and whether **Inherit access from repository** is enabled. Record its current
+visibility, people/teams and Actions access. If the package uses inheritance,
+preserve the required access independently before transferring its source.
+Do not change permissions blindly: changing inheritance overwrites existing
+package permissions. Leave the repository in place until this check is complete.
+If there is no package, its first image publication is a separate release task.
+See [GitHub's transfer behavior](https://docs.github.com/en/packages/learn-github-packages/about-permissions-for-github-packages#about-repository-transfers)
+and [package access settings](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility).
+
 1. Sign into GitHub as `treyhuffine` and open
    [new classic token](https://github.com/settings/tokens/new?scopes=write:packages).
    Name it `beamd-ghcr`, choose an expiration, and keep `write:packages`
