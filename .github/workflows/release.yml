@@ -6,8 +6,9 @@ name: release
 #   - ghcr.io/dynamismlabs/beamd:<version> and :latest                (goreleaser)
 #   - the `beamd` npm package + per-platform packages                 (build-npm.mjs)
 #
-# Required repo secret: NPM_TOKEN (an npm automation token).
-# GHCR uses the built-in GITHUB_TOKEN (no extra secret needed).
+# Required repo secrets: NPM_TOKEN and GHCR_TOKEN.
+# The image stays in dynamismlabs after the source moves to treyhuffine, so
+# GHCR_TOKEN must be a classic PAT with write:packages and access to that package.
 #
 # Kept MANUAL (not auto-on-tag) so publishing locally — `npm login` +
 # `make publish-npm` / `make publish-binaries` — never collides with CI
@@ -19,7 +20,6 @@ on:
 
 permissions:
   contents: write # create the GitHub release
-  packages: write # push the image to GHCR
 
 jobs:
   release:
@@ -35,6 +35,18 @@ jobs:
             v[0-9]*) echo "releasing $GITHUB_REF_NAME" ;;
             *) echo "::error::Run this workflow against a vX.Y.Z tag (use the ref selector), got '$GITHUB_REF_NAME'"; exit 1 ;;
           esac
+
+      - name: Check publishing credentials
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
+        run: |
+          for name in NPM_TOKEN GHCR_TOKEN; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing $name repository secret. See docs/releasing.md before running a release."
+              exit 1
+            fi
+          done
 
       - uses: actions/setup-go@v5
         with:
@@ -58,8 +70,8 @@ jobs:
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GHCR_TOKEN }}
 
       - name: Release binaries + image (GoReleaser)
         uses: goreleaser/goreleaser-action@v6

@@ -33,6 +33,10 @@ const main = JSON.parse(readFileSync(join(build, "beamd", "package.json"), "utf8
 if (main.name !== "@beamd/cli" || main.version !== version) {
   throw new Error("main npm manifest name/version mismatch");
 }
+const repository = "git+https://github.com/treyhuffine/beamd.git";
+if (main.repository?.url !== repository) {
+  throw new Error("main npm manifest repository mismatch");
+}
 
 for (const [os, cpu] of targets) {
   const dir = join(build, `cli-${os}-${cpu}`);
@@ -43,7 +47,8 @@ for (const [os, cpu] of targets) {
     manifest.version !== version ||
     manifest.os?.[0] !== os ||
     manifest.cpu?.[0] !== cpu ||
-    main.optionalDependencies?.[expectedName] !== version
+    main.optionalDependencies?.[expectedName] !== version ||
+    manifest.repository?.url !== repository
   ) {
     throw new Error(`platform manifest mismatch: ${expectedName}`);
   }

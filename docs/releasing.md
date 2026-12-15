@@ -26,6 +26,13 @@ The Docker image declares and the example compose publishes both `443/tcp` and
 `443/udp`. Every platform package must contain the binary built from the same
 tag as the edge image; transport behavior does not belong in the npm shim.
 
+The source repository is `treyhuffine/beamd`. Existing install addresses stay
+unchanged: the Go module is `github.com/dynamismlabs/beamd`, the npm packages
+remain under `@beamd`, and the image remains `ghcr.io/dynamismlabs/beamd`.
+GitHub redirects the old Git repository address to the personal repository.
+Do not create a replacement repository at `dynamismlabs/beamd`, which would
+remove that redirect.
+
 ---
 
 ## Versioning
@@ -115,8 +122,17 @@ Publish the draft from the GitHub Releases UI when you're happy with it.
 The workflow (`.github/workflows/release.yml`) is **manual** so it never
 collides with local publishing.
 
-1. One-time: add repo secret **`NPM_TOKEN`** (npm → Access Tokens →
-   Automation). GHCR uses the built-in token.
+1. One-time, in `treyhuffine/beamd` → Settings → Secrets and variables → Actions:
+   - Add **`NPM_TOKEN`**, a granular npm token with publish access to `@beamd/cli`
+     and its four platform packages. Configure it for this release workflow's
+     publishing requirements in npm.
+   - Add **`GHCR_TOKEN`**, a GitHub classic PAT owned by `treyhuffine` with
+     `write:packages` and write access to the existing Dynamism Beamd package.
+     The personal repository's built-in `GITHUB_TOKEN` is not used for this
+     cross-owner image publication. Keep the package in Dynamism and retain its
+     existing visibility so image consumers keep the same address.
+   - Enter tokens directly in GitHub's secret UI. Never put them in the source
+     tree or a chat. Both credentials are checked before any build or publish.
 2. Push the tag: `git tag v0.0.1 && git push origin v0.0.1`.
 3. GitHub → **Actions → release → Run workflow**, and in the ref selector
    pick the **`v0.0.1` tag**. It runs goreleaser + npm publish from that tag.
