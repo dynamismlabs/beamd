@@ -10,7 +10,7 @@ default (no GitHub config, nothing extra to install for the common case);
 
 | Channel | Install command | Mechanism | Needs |
 |---|---|---|---|
-| **npm** | `npm i -g @beamd/cli` / `npx @beamd/cli` | `make publish-npm` (or CI) | `npm login` (or `NPM_TOKEN`) |
+| **npm** | `npm i -g @beamd/cli` / `npx @beamd/cli` | `make publish-npm` (or CI) | `npm login` locally, trusted publishing in CI |
 | **Go** | `go install github.com/dynamismlabs/beamd/cmd/beamd@vX.Y.Z` | **automatic from the git tag** | nothing — just push the tag |
 | **Binaries** | download from Releases | goreleaser | goreleaser + `GITHUB_TOKEN` |
 | **Docker** | `docker pull ghcr.io/dynamismlabs/beamd:X.Y.Z` | goreleaser | goreleaser + `docker login ghcr.io` |
@@ -153,24 +153,35 @@ and [package access settings](https://docs.github.com/en/packages/learn-github-p
    Click **New repository secret**, name it **`GHCR_TOKEN`**, paste the token
    into the secret field, and save. After transfer, use the same settings path
    under `treyhuffine/beamd`.
-3. In npm, open your profile menu → **Access Tokens** → **Generate New Token**.
-   Name it `beamd-github-actions`. Enable **Bypass two-factor authentication**
-   for noninteractive publishing. Under **Packages and scopes**, choose
-   **Read and write (publish and stage)** and select only these packages:
+3. In GitHub **Settings → Environments**, create **`npm-publish`** before the
+   first release. If restricting its deployments, allow the release's `v*` tags.
+4. When the first release from the personal repository is ready, open each npm
+   package's **Settings → Trusted publishing → Add trusted publisher** and
+   select **GitHub Actions**. Configure all five packages:
    `@beamd/cli`, `@beamd/cli-darwin-arm64`, `@beamd/cli-darwin-x64`,
    `@beamd/cli-linux-arm64`, `@beamd/cli-linux-x64`.
-   Leave organization management access disabled, choose an expiration, and
-   generate the token.
-4. Add another repository secret on the same GitHub page, named **`NPM_TOKEN`**,
-   with the npm token as its value.
+
+   | Field | Value |
+   | --- | --- |
+   | Organization or user | `treyhuffine` |
+   | Repository | `beamd` |
+   | Workflow filename | `release.yml` |
+   | Environment name | `npm-publish` |
+   | Allowed actions | Enable direct `npm publish` |
+
+   Create these connections near the release: each needs its first successful
+   publish within two days, or it expires and needs recreating. The workflow
+   uses Node 24, npm 11, and `id-token: write` for OIDC authentication.
+   The `npm-publish` GitHub environment moves with the repository.
 
 The GitHub token's account must have write access to the existing Dynamism
 Beamd container package. Keep that package's location and visibility unchanged.
-Enter both tokens directly into GitHub, never source files or chat. Creating
-these secrets does not publish a release. Rotate them before expiration.
+Enter the GHCR token directly into GitHub's secret field. Creating it does not
+publish a release. Rotate it before expiration. npm's workflow authentication
+uses its trusted publisher connections.
 
 References: [GitHub Container registry authentication](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry#authenticating-with-a-personal-access-token-classic),
-[npm granular token settings](https://docs.npmjs.com/creating-and-viewing-access-tokens/).
+[npm trusted publishing](https://docs.npmjs.com/trusted-publishers/).
 
 To make CI fire automatically on every tag instead, change the trigger in
 the workflow back to `on: { push: { tags: ["v*"] } }` — but then **don't
