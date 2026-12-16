@@ -21,7 +21,7 @@ function binaryPath() {
       `beamd: no prebuilt binary for ${process.platform}-${process.arch}.\n` +
         `Expected optional dependency "${pkg}" to be installed.\n` +
         `If your platform isn't supported, build from source:\n` +
-        `  https://github.com/dynamismlabs/beamd`
+        `  https://github.com/treyhuffine/beamd`
     );
   }
   return path.join(path.dirname(pkgJson), "bin", "beamd");

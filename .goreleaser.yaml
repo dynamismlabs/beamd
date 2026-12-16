@@ -82,7 +82,7 @@ dockers:
       - --platform=linux/amd64
       - --label=org.opencontainers.image.title=beamd
       - --label=org.opencontainers.image.description=Self-hostable instant-URL tunnel server
-      - --label=org.opencontainers.image.source=https://github.com/dynamismlabs/beamd
+      - --label=org.opencontainers.image.source=https://github.com/treyhuffine/beamd
       - --label=org.opencontainers.image.licenses=Apache-2.0
       - --label=org.opencontainers.image.version={{ .Version }}
 

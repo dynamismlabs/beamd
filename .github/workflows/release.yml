@@ -6,8 +6,10 @@ name: release
 #   - ghcr.io/dynamismlabs/beamd:<version> and :latest                (goreleaser)
 #   - the `beamd` npm package + per-platform packages                 (build-npm.mjs)
 #
-# Required repo secret: NPM_TOKEN (an npm automation token).
-# GHCR uses the built-in GITHUB_TOKEN (no extra secret needed).
+# npm publishes with a GitHub Actions trusted publisher for this workflow and
+# the npm-publish environment. Required repo secret: GHCR_TOKEN.
+# The image stays in dynamismlabs after the source moves to treyhuffine, so
+# GHCR_TOKEN must be a classic PAT with write:packages and access to that package.
 #
 # Kept MANUAL (not auto-on-tag) so publishing locally — `npm login` +
 # `make publish-npm` / `make publish-binaries` — never collides with CI
@@ -19,11 +21,12 @@ on:
 
 permissions:
   contents: write # create the GitHub release
-  packages: write # push the image to GHCR
+  id-token: write # npm trusted publishing
 
 jobs:
   release:
     runs-on: ubuntu-latest
+    environment: npm-publish
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,14 +39,26 @@ jobs:
             *) echo "::error::Run this workflow against a vX.Y.Z tag (use the ref selector), got '$GITHUB_REF_NAME'"; exit 1 ;;
           esac
 
+      - name: Check GHCR credential
+        env:
+          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
+        run: |
+          if [ -z "$GHCR_TOKEN" ]; then
+            echo "::error::Missing GHCR_TOKEN repository secret. See docs/releasing.md before running a release."
+            exit 1
+          fi
+
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
           registry-url: "https://registry.npmjs.org"
+
+      - name: Use npm with trusted publishing support
+        run: npm install --global npm@11
 
       - name: Test exact release source
         run: go test ./...
@@ -58,8 +73,8 @@ jobs:
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GHCR_TOKEN }}
 
       - name: Release binaries + image (GoReleaser)
         uses: goreleaser/goreleaser-action@v6
@@ -71,5 +86,3 @@ jobs:
 
       - name: Publish to npm
         run: node scripts/build-npm.mjs "${GITHUB_REF_NAME#v}" --publish-existing
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

@@ -93,13 +93,13 @@ npm i -g @beamd/cli     # installs the `beamd` command; or ad-hoc: npx @beamd/cl
 # Docker (for running the edge)
 docker pull ghcr.io/dynamismlabs/beamd:latest
 
-# Prebuilt binaries: https://github.com/dynamismlabs/beamd/releases
+# Prebuilt binaries: https://github.com/treyhuffine/beamd/releases
 ```
 
 Or build from source (needs Go 1.25.13+ or a newer patched Go release):
 
 ```
-git clone https://github.com/dynamismlabs/beamd && cd beamd
+git clone https://github.com/treyhuffine/beamd && cd beamd
 make build          # → bin/beamd, bin/beam-testapp
 ```
 
@@ -349,7 +349,7 @@ Beamd skill. It teaches the CLI workflow: check the login, open a tunnel with
 `--json`, hand back the URL, target a team workspace, and clean up.
 
 ```
-npx skills add dynamismlabs/beamd
+npx skills add treyhuffine/beamd
 ```
 
 The skill lives at [`skills/beamd/SKILL.md`](skills/beamd/SKILL.md).
