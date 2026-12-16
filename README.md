@@ -91,13 +91,13 @@ flat edge, or `*.<slug>.beam.example.com` per developer when you namespace.
 npm i -g @beamd/cli     # installs the `beamd` command; or ad-hoc: npx @beamd/cli <cmd>
 
 # Docker (for running the edge)
-docker pull ghcr.io/dynamismlabs/beamd:latest
+docker pull ghcr.io/treyhuffine/beamd:latest
 
 # Prebuilt binaries: https://github.com/treyhuffine/beamd/releases
 ```
 
-Docker and GitHub downloads require a completed full release; pushing a Git tag
-alone does not publish those artifacts. npm is the currently published install route.
+The full release workflow publishes the Docker image and builds the versioned
+GitHub download archives. Pushing a Git tag alone does not publish those artifacts.
 
 Or build from source (needs Go 1.26.12 or a newer patched Go release):
 

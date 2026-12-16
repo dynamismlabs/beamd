@@ -132,14 +132,14 @@ GoReleaser (`.goreleaser.yaml`) will then:
   `beamd` and `beam-testapp`.
 - Bundle them with `README.md`, `LICENSE`, `example/beamd.yaml`,
   `scripts/smoke-test.sh`, and the two docs.
-- Push `ghcr.io/dynamismlabs/beamd:{v0.1.0,latest}` to GHCR.
+- Push `ghcr.io/treyhuffine/beamd:{v0.1.0,latest}` to GHCR.
 - Create a draft GitHub release.
 
 After the release lands:
 
 - Edit `README.md` and `docs/setup.md` to remove the "until v0.1.0 is
   tagged" caveats.
-- Test the published image: `docker pull ghcr.io/dynamismlabs/beamd:v0.1.0`.
+- Test the published image: `docker pull ghcr.io/treyhuffine/beamd:v0.1.0`.
 
 ### CHANGELOG.md template
 

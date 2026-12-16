@@ -198,7 +198,7 @@ run:
 docker run --rm -it \
   -v /etc/beamd:/etc/beamd \
   -v /var/lib/beamd:/var/lib/beamd \
-  ghcr.io/dynamismlabs/beamd:latest init
+  ghcr.io/treyhuffine/beamd:latest init
 ```
 
 It prompts for `base_domain`, `edge_ipv4`, `acme_email`, etc. (defaults
@@ -229,13 +229,14 @@ cat /etc/beamd/beamd.yaml
 
 ## Step 8 — Run Beamd
 
-> **Image availability:** `ghcr.io/dynamismlabs/beamd:latest` is **not
-> published yet** (coming soon). For now, build it on the server from a
-> clone of the repo — this also gives you the `example/` files used below:
+> **Image availability:** the release workflow publishes
+> `ghcr.io/treyhuffine/beamd:latest`. If a public image is not available yet,
+> build it on the server from a clone of the repo. This also gives you the
+> `example/` files used below:
 >
 > ```
-> git clone https://github.com/dynamismlabs/beamd /opt/beamd
-> cd /opt/beamd && docker build -t ghcr.io/dynamismlabs/beamd:latest .
+> git clone https://github.com/treyhuffine/beamd /opt/beamd
+> cd /opt/beamd && docker build -t ghcr.io/treyhuffine/beamd:latest .
 > ```
 >
 > (If you ran `beamd init` via the image in Step 7, build this first.)

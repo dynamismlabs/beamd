@@ -41,10 +41,11 @@ app name is chosen when you bring it up: `beamd open 3000 --as api` →
 a single label (use hyphens: `proj-ws-api`, not dots).
 
 **Current repo state (important):**
-- Module path in `go.mod` is `github.com/treyhuffine/beamd` but the repo
-  lives at `github.com/dynamismlabs/beamd` — **mismatch, fixed in §1.**
-- No release is tagged; the Docker image
-  `ghcr.io/...beamd:latest` is **not published**. Build from source.
+- The source repository is `github.com/treyhuffine/beamd`. The module path
+  stays `github.com/dynamismlabs/beamd` so existing Go installations work.
+- The release workflow publishes versioned binaries and
+  `ghcr.io/treyhuffine/beamd:latest`. Build from source if a public image is
+  not available yet.
 - `base_domain` may be an **apex or a subdomain** of a Cloudflare zone —
   beamd auto-detects the zone (`internal/dns/dns.go: ResolveZone`).
 - The edge HTTP surface is only `/healthz`, `/metrics`,
@@ -85,11 +86,11 @@ Two structural changes done together: (a) repo/module/image/docs all say
 server) into **one binary `beamd`** with subcommands. Brand = binary =
 website ("Beamd"), and the `beam`/`beamd` ambiguity goes away.
 
-**Rename:**
-- [x] Change `module github.com/treyhuffine/beamd` → `github.com/dynamismlabs/beamd` in `go.mod`.
-- [x] Rewrite every import: `find . -name '*.go' | xargs sed -i '' 's#github.com/treyhuffine/beamd#github.com/dynamismlabs/beamd#g'`.
-- [x] Update `.goreleaser.yaml` image templates `ghcr.io/treyhuffine/beamd` → `ghcr.io/dynamismlabs/beamd` and the `image.source` label.
-- [x] Grep the tree for `treyhuffine` and replace everywhere.
+**Source and compatibility:**
+- [x] Keep `module github.com/dynamismlabs/beamd` and its matching imports for existing Go users.
+- [x] Use `github.com/treyhuffine/beamd` for the source repository and project links.
+- [x] Publish images under `ghcr.io/treyhuffine/beamd` and use the personal repository in the `image.source` label.
+- [x] Preserve the legacy Go module identity when updating ownership links.
 
 **Single binary:**
 - [x] Merge `cmd/beam` and `cmd/beamd` into one entrypoint (keep `cmd/beamd`): a subcommand dispatcher where `serve` → edge code (`internal/edge`), and `open`/`close`/`list`/`login`/`mcp`/`agent` → client code (`internal/client`, `internal/daemon`, `internal/mcp`). Delete the `cmd/beam` main once merged.
@@ -143,7 +144,7 @@ package (for `npx` and for Flow to bundle), all from one tagged build.
   - a main package **`beamd`** listing those as `optionalDependencies`, with a `bin/beamd` JS shim that resolves `require.resolve('beamd-<os>-<arch>/bin/beamd')` and `execFileSync`s it (passing through argv/stdio/exit code).
 - [x] Wire npm publish into the release workflow (`NPM_TOKEN`).
 - [ ] Tag **v0.1.0**.
-- **Acceptance:** after release, on macOS arm64: `npx beamd@0.1.0 version` prints the version; `npm i beamd` in a fresh project installs only the matching platform package (~20MB) and `require.resolve('beamd/bin/beamd')` resolves; `docker pull ghcr.io/dynamismlabs/beamd:0.1.0` works.
+- **Acceptance:** after release, on macOS arm64: `npx @beamd/cli@0.1.0 version` prints the version; `npm i @beamd/cli` in a fresh project installs only the matching platform package (~20MB) and `require.resolve('@beamd/cli/bin/beamd.cjs')` resolves; `docker pull ghcr.io/treyhuffine/beamd:0.1.0` works.
 
 ---
 
