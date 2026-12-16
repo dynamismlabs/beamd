@@ -119,6 +119,18 @@ Publish the draft from the GitHub Releases UI when you're happy with it.
 
 ## Release — via CI (alternative, hands-off)
 
+Run **Actions → Release rehearsal → Run workflow** before the first release or
+after changing packaging. It runs the npm shim natively on all four supported
+platforms, dry-runs all five new npm packages, and installs the published
+pre-transfer `@beamd/cli@0.0.9` as a compatibility check. It also builds the
+GoReleaser archives and Docker image, checks archive hashes and executes the
+container's version command. The workflow has read-only repository permissions
+and uses no publishing credentials. Its artifacts are test downloads, not a
+public release.
+
+The rehearsal does not validate npm's trusted publisher authorization or an
+actual registry push. Those are confirmed by a successful intended release.
+
 The workflow (`.github/workflows/release.yml`) is **manual** so it never
 collides with local publishing.
 

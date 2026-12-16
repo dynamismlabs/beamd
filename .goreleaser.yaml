@@ -2,7 +2,7 @@
 # https://goreleaser.com
 #
 # Run locally:   goreleaser release --snapshot --clean
-# CI release:    triggered by `git tag v0.X.Y && git push --tags`
+# CI release: run the manual release workflow against a vX.Y.Z tag.
 
 version: 2
 
