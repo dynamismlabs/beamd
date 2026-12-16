@@ -1,0 +1,118 @@
+name: Release rehearsal
+
+on:
+  workflow_dispatch: {}
+  pull_request:
+    paths:
+      - .github/workflows/release-check.yml
+      - .github/workflows/release.yml
+      - .goreleaser.yaml
+      - Dockerfile.goreleaser
+      - scripts/build-npm.mjs
+      - scripts/package-smoke.mjs
+      - npm/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-rehearsal-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BEAMD_TEST_VERSION: 0.0.0-ci.${{ github.run_id }}.${{ github.run_attempt }}
+
+jobs:
+  packages:
+    name: npm ${{ matrix.platform }} / ${{ matrix.cpu }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform: linux
+            cpu: x64
+          - os: ubuntu-24.04-arm
+            platform: linux
+            cpu: arm64
+          - os: macos-15
+            platform: darwin
+            cpu: arm64
+          - os: macos-15-intel
+            platform: darwin
+            cpu: x64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --global npm@11
+      - name: Verify the native runner
+        env:
+          EXPECTED_PLATFORM: ${{ matrix.platform }}
+          EXPECTED_CPU: ${{ matrix.cpu }}
+        run: |
+          node -e 'const assert = require("node:assert/strict"); assert.equal(process.platform, process.env.EXPECTED_PLATFORM); assert.equal(process.arch, process.env.EXPECTED_CPU)'
+      - name: Build and exercise the new packages
+        run: |
+          node scripts/build-npm.mjs "$BEAMD_TEST_VERSION"
+          node scripts/package-smoke.mjs "$BEAMD_TEST_VERSION"
+          node scripts/build-npm.mjs "$BEAMD_TEST_VERSION" --publish-existing --dry-run
+      - name: Install and run the published pre-transfer package
+        run: |
+          npm install --prefix "$RUNNER_TEMP/beamd-installed" --ignore-scripts --no-audit --no-fund @beamd/cli@0.0.9
+          "$RUNNER_TEMP/beamd-installed/node_modules/.bin/beamd" version | grep -F '0.0.9'
+
+  archives:
+    name: GitHub archives and Docker image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: docker/setup-buildx-action@v3
+      - name: Build snapshot artifacts with publication disabled
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          version: '~> v2'
+          args: release --snapshot --clean --skip=publish
+      - name: Verify archive checksums and dependency files
+        run: |
+          (cd dist && sha256sum --check checksums.txt)
+          git diff --exit-code -- go.mod go.sum
+      - name: Run the locally built container
+        run: |
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const { execFileSync } = require('node:child_process');
+          const tag = 'ghcr.io/dynamismlabs/beamd:latest';
+          const image = JSON.parse(execFileSync('docker', ['image', 'inspect', tag], { encoding: 'utf8' }))[0];
+          const version = image.Config.Labels['org.opencontainers.image.version'];
+          assert.ok(version);
+          assert.ok('443/tcp' in image.Config.ExposedPorts);
+          assert.ok('443/udp' in image.Config.ExposedPorts);
+          const output = execFileSync('docker', ['run', '--rm', '--pull=never', tag, 'version'], { encoding: 'utf8' });
+          assert.ok(output.includes(version), 'Container must execute its matching release binary');
+          console.log(output.trim());
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-rehearsal-archives
+          path: |
+            dist/*.tar.gz
+            dist/checksums.txt
+            dist/metadata.json
+          retention-days: 3
+          if-no-files-found: error

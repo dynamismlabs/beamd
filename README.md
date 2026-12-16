@@ -96,7 +96,10 @@ docker pull ghcr.io/dynamismlabs/beamd:latest
 # Prebuilt binaries: https://github.com/treyhuffine/beamd/releases
 ```
 
-Or build from source (needs Go 1.25.13+ or a newer patched Go release):
+Docker and GitHub downloads require a completed full release; pushing a Git tag
+alone does not publish those artifacts. npm is the currently published install route.
+
+Or build from source (needs Go 1.26.12 or a newer patched Go release):
 
 ```
 git clone https://github.com/treyhuffine/beamd && cd beamd
