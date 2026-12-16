@@ -129,19 +129,13 @@ collides with local publishing.
 
 ### Account setup for the ownership migration
 
-These settings can be added to the existing `dynamismlabs/beamd` repository
-before transfer. Repository secrets move with the repository.
+The source repository is now `treyhuffine/beamd`. The configured image address
+remains `ghcr.io/dynamismlabs/beamd`, and npm package names stay under `@beamd`.
+The repository's publishing secret moves with its ownership.
 
-Before transferring, open [Dynamism's Packages tab](https://github.com/orgs/dynamismlabs/packages),
-select **beamd**, then **Package settings**. Check whether the package exists
-and whether **Inherit access from repository** is enabled. Record its current
-visibility, people/teams and Actions access. If the package uses inheritance,
-preserve the required access independently before transferring its source.
-Do not change permissions blindly: changing inheritance overwrites existing
-package permissions. Leave the repository in place until this check is complete.
-If there is no package, its first image publication is a separate release task.
-See [GitHub's transfer behavior](https://docs.github.com/en/packages/learn-github-packages/about-permissions-for-github-packages#about-repository-transfers)
-and [package access settings](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility).
+Use **Actions → Verify container registry access → Run workflow** on `main`
+to verify the GHCR token's owner, scope, organization package access and registry
+login. This check reads package metadata and logs in; it publishes nothing.
 
 1. Sign into GitHub as `treyhuffine` and open
    [new classic token](https://github.com/settings/tokens/new?scopes=write:packages).
@@ -149,10 +143,10 @@ and [package access settings](https://docs.github.com/en/packages/learn-github-p
    selected. `read:packages` may also be selected automatically. Broad `repo`
    and `delete:packages` access are unnecessary.
 2. Generate the token, then open
-   [Beamd Actions secrets](https://github.com/dynamismlabs/beamd/settings/secrets/actions).
+   [Beamd Actions secrets](https://github.com/treyhuffine/beamd/settings/secrets/actions).
    Click **New repository secret**, name it **`GHCR_TOKEN`**, paste the token
-   into the secret field, and save. After transfer, use the same settings path
-   under `treyhuffine/beamd`.
+   into the secret field, and save. This is an ongoing release credential;
+   replace the token and update this repository secret if it expires.
 3. In GitHub **Settings → Environments**, create **`npm-publish`** before the
    first release. If restricting its deployments, allow the release's `v*` tags.
 4. When the first release from the personal repository is ready, open each npm
