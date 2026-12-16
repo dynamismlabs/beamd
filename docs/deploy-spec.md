@@ -121,7 +121,7 @@ one `login`. Steps 5–10 are the `beamd bootstrap` one-shot (planned).
 |---|---|---|---|
 | **npm** | `npm i -g @beamd/cli` | Node on the box | dev laptops (the client); quick edge if Node's already there |
 | **Go** | `go install github.com/dynamismlabs/beamd/cmd/beamd@vX.Y.Z` | Go toolchain | Go users |
-| **Docker** | `ghcr.io/dynamismlabs/beamd:latest` | Docker | the **edge** — self-contained, no runtime deps |
+| **Docker** | `ghcr.io/treyhuffine/beamd:latest` | Docker | the **edge** — self-contained, no runtime deps |
 | **Installer** | `curl -fsSL https://get.beamd.run \| bash` | nothing | one-shot VM setup |
 
 > So yes — **`npm i -g @beamd/cli`** is the canonical *client* install, and works

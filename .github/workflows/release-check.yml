@@ -97,7 +97,7 @@ jobs:
           node <<'JS'
           const assert = require('node:assert/strict');
           const { execFileSync } = require('node:child_process');
-          const tag = 'ghcr.io/dynamismlabs/beamd:latest';
+          const tag = 'ghcr.io/treyhuffine/beamd:latest';
           const image = JSON.parse(execFileSync('docker', ['image', 'inspect', tag], { encoding: 'utf8' }))[0];
           const version = image.Config.Labels['org.opencontainers.image.version'];
           assert.ok(version);

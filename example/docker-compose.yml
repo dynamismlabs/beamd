@@ -9,7 +9,7 @@
 
 services:
   beamd:
-    image: ghcr.io/dynamismlabs/beamd:latest
+    image: ghcr.io/treyhuffine/beamd:latest
     container_name: beamd
     restart: unless-stopped
 

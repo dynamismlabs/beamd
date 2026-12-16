@@ -5,58 +5,28 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - name: Verify the token owner, scope and package access
-        env:
-          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
-          EXPECTED_OWNER: ${{ github.repository_owner }}
-        run: |
-          python3 - <<'PY'
-          import json
-          import os
-          import re
-          import urllib.request
-
-          token = os.environ.get('GHCR_TOKEN', '')
-          if not token:
-              raise SystemExit('GHCR_TOKEN repository secret is missing.')
-
-          def get(url):
-              request = urllib.request.Request(url, headers={
-                  'Authorization': 'Bearer ' + token,
-                  'Accept': 'application/vnd.github+json',
-                  'X-GitHub-Api-Version': '2022-11-28',
-              })
-              return urllib.request.urlopen(request, timeout=30)
-
-          with get('https://api.github.com/user') as response:
-              user = json.load(response)
-              scopes = {scope.strip() for scope in response.headers.get('X-OAuth-Scopes', '').split(',')}
-          if user['login'].lower() != os.environ['EXPECTED_OWNER'].lower():
-              raise SystemExit('GHCR_TOKEN must belong to the repository owner.')
-          if 'write:packages' not in scopes:
-              raise SystemExit('GHCR_TOKEN must be a classic token with write:packages.')
-          print('Token owner and write:packages scope verified.')
-
-          found = False
-          url = 'https://api.github.com/orgs/dynamismlabs/packages?package_type=container&per_page=100'
-          while url:
-              with get(url) as response:
-                  packages = json.load(response)
-                  links = response.headers.get('Link', '')
-              found = found or any(package['name'] == 'beamd' for package in packages)
-              match = re.search(r'<([^>]+)>; rel="next"', links)
-              url = match.group(1) if match else None
-          print('Existing Beamd container package found: ' + ('yes' if found else 'no'))
-          PY
-
-      - name: Verify GHCR login
+      - name: Log in with this repository's built-in token
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GHCR_TOKEN }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Pull and run the personal image
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:latest"
+          docker pull "$image"
+          expected=$(docker image inspect --format '{{ index .Config.Labels "org.opencontainers.image.version" }}' "$image")
+          test -n "$expected"
+          actual=$(docker run --rm --pull=never "$image" version)
+          test "$actual" = "$expected"
+          echo "Published container CLI version: $actual"
+      - name: Remove registry credentials from the runner
+        if: always()
+        run: docker logout ghcr.io

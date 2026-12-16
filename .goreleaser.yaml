@@ -72,8 +72,8 @@ dockers:
   - id: beamd-image
     ids: [beamd]
     image_templates:
-      - "ghcr.io/dynamismlabs/beamd:{{ .Version }}"
-      - "ghcr.io/dynamismlabs/beamd:latest"
+      - "ghcr.io/treyhuffine/beamd:{{ .Version }}"
+      - "ghcr.io/treyhuffine/beamd:latest"
     # GoReleaser provides a context containing the prebuilt `beamd` artifact.
     # The ordinary Dockerfile remains the source-building path.
     dockerfile: Dockerfile.goreleaser
@@ -88,4 +88,5 @@ dockers:
 
 release:
   draft: true
+  use_existing_draft: true
   prerelease: auto

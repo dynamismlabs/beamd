@@ -3,13 +3,12 @@ name: release
 # Manual release. In the Actions tab → "release" → Run workflow, pick the
 # vX.Y.Z **tag** as the ref. Produces, from that tag:
 #   - cross-platform binaries + checksums + a (draft) GitHub release  (goreleaser)
-#   - ghcr.io/dynamismlabs/beamd:<version> and :latest                (goreleaser)
-#   - the `beamd` npm package + per-platform packages                 (build-npm.mjs)
+#   - ghcr.io/treyhuffine/beamd:<version> and :latest                (goreleaser)
+#   - @beamd/cli + per-platform npm packages                 (build-npm.mjs)
 #
 # npm publishes with a GitHub Actions trusted publisher for this workflow and
-# the npm-publish environment. Required repo secret: GHCR_TOKEN.
-# The image stays in dynamismlabs after the source moves to treyhuffine, so
-# GHCR_TOKEN must be a classic PAT with write:packages and access to that package.
+# the npm-publish environment. The personal GHCR image uses the built-in
+# GITHUB_TOKEN with packages: write; no registry PAT or GHCR_TOKEN is needed.
 #
 # Kept MANUAL (not auto-on-tag) so publishing locally — `npm login` +
 # `make publish-npm` / `make publish-binaries` — never collides with CI
@@ -21,6 +20,7 @@ on:
 
 permissions:
   contents: write # create the GitHub release
+  packages: write # publish this repository's personal GHCR image
   id-token: write # npm trusted publishing
 
 jobs:
@@ -38,15 +38,6 @@ jobs:
             v[0-9]*) echo "releasing $GITHUB_REF_NAME" ;;
             *) echo "::error::Run this workflow against a vX.Y.Z tag (use the ref selector), got '$GITHUB_REF_NAME'"; exit 1 ;;
           esac
-
-      - name: Check GHCR credential
-        env:
-          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
-        run: |
-          if [ -z "$GHCR_TOKEN" ]; then
-            echo "::error::Missing GHCR_TOKEN repository secret. See docs/releasing.md before running a release."
-            exit 1
-          fi
 
       - uses: actions/setup-go@v5
         with:
@@ -73,8 +64,8 @@ jobs:
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GHCR_TOKEN }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Release binaries + image (GoReleaser)
         uses: goreleaser/goreleaser-action@v6
